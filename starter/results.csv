@@ -1,0 +1,467 @@
+﻿"test_id","task","requested_model","actual_model","fallback_used","latency_seconds","input_tokens","output_tokens","estimated_cost_usd","input","output","expected","quality","status"
+"easy_1","easy","ollama/llama3.1:8b","ollama/llama3.1:8b","False","15.2537","30","3","0.0","I absolutely love this product!","Positive.","positive","correct","success"
+"easy_2","easy","ollama/llama3.1:8b","ollama/llama3.1:8b","False","1.4864","34","3","0.0","This is the worst service I have ever received.","Negative.","negative","correct","success"
+"easy_3","easy","ollama/llama3.1:8b","ollama/llama3.1:8b","False","1.2711","30","3","0.0","The package arrived on Tuesday.","Positive.","neutral","incorrect","success"
+"easy_4","easy","ollama/llama3.1:8b","ollama/llama3.1:8b","False","1.0526","31","2","0.0","Amazing quality and excellent customer support.","Positive","positive","correct","success"
+"easy_5","easy","ollama/llama3.1:8b","ollama/llama3.1:8b","False","1.1107","32","2","0.0","I am very disappointed with my purchase.","Negative","negative","correct","success"
+"easy_6","easy","ollama/llama3.1:8b","ollama/llama3.1:8b","False","1.1508","32","2","0.0","The product is available in three colors.","Neutral","neutral","correct","success"
+"easy_7","easy","ollama/llama3.1:8b","ollama/llama3.1:8b","False","1.1307","32","2","0.0","This application makes my life much easier.","Positive","positive","correct","success"
+"easy_8","easy","ollama/llama3.1:8b","ollama/llama3.1:8b","False","1.2209","33","2","0.0","The software keeps crashing and losing my work.","Negative","negative","correct","success"
+"easy_9","easy","ollama/llama3.1:8b","ollama/llama3.1:8b","False","1.2445","32","3","0.0","The meeting starts at nine o'clock.","Neutral.","neutral","correct","success"
+"easy_10","easy","ollama/llama3.1:8b","ollama/llama3.1:8b","False","1.0597","31","2","0.0","I would definitely recommend this product.","Positive","positive","correct","success"
+"hard_1","hard","gemini/gemini-3.6-flash","gemini/gemini-3.6-flash","False","8.2084","33","1395","0.005255999999999999","def avg(xs): return sum(xs) / len(xs)  # crashes on []","### The Bug
+
+The bug is a **`ZeroDivisionError`**. 
+
+When an empty list `[]` is passed to the function:
+1. `sum([])` returns `0`
+2. `len([])` returns `0`
+3. The function evaluates `0 / 0`, which causes Python to crash with a `ZeroDivisionError`.
+
+---
+
+### Suggested Fixes
+
+Depending on how you want your program to handle an empty input, here are the best solutions:
+
+#### Option 1: Return a default value (e.g., `0` or `None`)
+If you want the code to fail safely without crashing, check if the list has items using Python's implicit boolean check (`if not xs`):
+
+```python
+def avg(xs):
+    return sum(xs) / len(xs) if xs else 0.0  # Returns 0.0 if xs is empty
+```
+*(Note: Returning `None` instead of `0.0` is sometimes preferred to distinguish between an actual average of zero vs. no data).*
+
+#### Option 2: Provide a flexible `default` parameter
+This allows the caller of the function to decide what to return if the list is empty:
+
+```python
+def avg(xs, default=0.0):
+    return sum(xs) / len(xs) if xs else default
+
+
+# Examples:
+avg([])  # Returns 0.0
+avg([], default=None)  # Returns None
+```
+
+#### Option 3: Raise a clear, meaningful exception
+If an empty list represents invalid data in your program, it is better to raise a descriptive `ValueError` rather than letting a raw `ZeroDivisionError` occur:
+
+```python
+def avg(xs):
+    if not xs:
+        raise ValueError(""Cannot compute the average of an empty list."")
+    return sum(xs) / len(xs)
+```
+
+---
+
+### Alternative: Use the standard library
+If you are using Python 3.4+, you can use the built-in `statistics` module, which handles the math cleanly (though it will raise a `StatisticsError` on empty inputs):
+
+```python
+import statistics
+
+# Raises statistics.StatisticsError: mean requires at least one data point
+result = statistics.mean(xs)
+```","Correct bug explanation and fix","correct (manual review)","success"
+"hard_2","hard","gemini/gemini-3.6-flash","gemini/gemini-3.6-flash","False","5.8326","31","941","0.0035519999999999996","numbers = [1, 2, 3]
+print(numbers[3])","### The Bug
+
+The bug in this code is an **`IndexError: list index out of range`**. 
+
+This happens because Python uses **0-based indexing**, meaning element counting starts at `0` instead of `1`:
+
+* `numbers[0]` is `1`
+* `numbers[1]` is `2`
+* `numbers[2]` is `3`
+
+Since the list has 3 items, the valid indices are `0`, `1`, and `2`. Trying to access `numbers[3]` asks Python for a 4th item, which does not exist.
+
+---
+
+### The Fix
+
+If you want to print the last item in the list (`3`), you have two options:
+
+#### Option 1: Use index `2`
+```python
+numbers = [1, 2, 3]
+print(numbers[2])  # Outputs: 3
+```
+
+#### Option 2: Use negative indexing (Recommended for the last item)
+In Python, `-1` always refers to the last item of a list, regardless of its length:
+```python
+numbers = [1, 2, 3]
+print(numbers[-1])  # Outputs: 3
+```","Correct bug explanation and fix","correct (manual review)","success"
+"hard_3","hard","gemini/gemini-3.6-flash","gemini/gemini-3.6-flash","False","7.1656","28","1083","0.004082250000000001","user = {'name': 'Alice'}
+print(user['age'])","### The Bug
+
+The code results in a **`KeyError: 'age'`**. 
+
+In Python, attempting to access a dictionary key using square brackets (`dict['key']`) when that key does not exist will cause the program to crash with a `KeyError`. In your code, the `user` dictionary only contains the key `'name'`, so `'age'` cannot be found.
+
+---
+
+### Suggested Fixes
+
+Depending on your goal, here are three ways to fix it:
+
+#### Fix 1: Use the `.get()` method (Recommended)
+The `.get()` method safely retrieves a value. If the key doesn't exist, it returns `None` (or a default value you specify) instead of crashing your program.
+
+```python
+user = {'name': 'Alice'}
+
+# Returns None if 'age' is not found
+print(user.get('age'))  # Output: None
+
+# Returns a custom default value ('N/A' or 0) if 'age' is not found
+print(user.get('age', 'N/A'))  # Output: N/A
+```
+
+#### Fix 2: Add the missing key to the dictionary
+If the user is supposed to have an age, add the `'age'` key to the dictionary definition:
+
+```python
+user = {'name': 'Alice', 'age': 30}
+print(user['age'])  # Output: 30
+```
+
+#### Fix 3: Check if the key exists first
+You can check if the key is in the dictionary before trying to print it:
+
+```python
+user = {'name': 'Alice'}
+
+if 'age' in user:
+    print(user['age'])
+else:
+    print(""Age is not specified."")
+```","Correct bug explanation and fix","correct (manual review)","success"
+"hard_4","hard","gemini/gemini-3.6-flash","gemini/gemini-3.6-flash","False","6.5408","36","1199","0.00452325","def add(a, b):
+    return a + b
+print(add(5, '3'))","### **The Bug**
+
+The code produces a **`TypeError`**: 
+`TypeError: unsupported operand type(s) for +: 'int' and 'str'`
+
+### **Explanation**
+In Python, you cannot use the `+` operator directly between an integer (`5`) and a string (`'3'`). 
+
+Python is a strongly typed language, meaning it won't automatically convert the string `'3'` into the number `3` (for math) or the number `5` into the string `'5'` (for text concatenation). 
+
+---
+
+### **Suggested Fixes**
+
+The fix depends on what you want the function to do:
+
+#### **Fix 1: Mathematical Addition (Most Likely)**
+If you want to add the numbers mathematically (to get `8`), make sure both arguments are numbers:
+
+```python
+def add(a, b):
+    return a + b
+
+
+# Pass '3' as an integer instead of a string
+print(add(5, 3))  # Output: 8
+```
+
+#### **Fix 2: Convert Types Inside the Function**
+If your function might receive strings that represent numbers, you can explicitly convert both arguments to integers (or floats) inside the function:
+
+```python
+def add(a, b):
+    return int(a) + int(b)
+
+
+print(add(5, ""3""))  # Output: 8
+```
+
+#### **Fix 3: String Concatenation**
+If you intended to join the values together as text (to get `'53'`), convert the integer to a string:
+
+```python
+def add(a, b):
+    return str(a) + str(b)
+
+
+print(add(5, ""3""))  # Output: 53
+```","Correct bug explanation and fix","correct (manual review)","success"
+"hard_5","hard","gemini/gemini-3.6-flash","gemini/gemini-3.6-flash","False","6.1274","30","1119","0.00421875","def factorial(n):
+    return n * factorial(n - 1)","### The Bug
+
+The bug in this code is a **missing base case**. 
+
+In recursion, a ""base case"" is a condition that stops the function from calling itself endlessly. Because there is no base case here, the function will keep subtracting `1` from `n` forever (into negative numbers) until Python crashes with a **`RecursionError: maximum recursion depth exceeded`**.
+
+#### Trace of the failure:
+* `factorial(3)` calls `3 * factorial(2)`
+* `factorial(2)` calls `2 * factorial(1)`
+* `factorial(1)` calls `1 * factorial(0)`
+* `factorial(0)` calls `0 * factorial(-1)`  *(Should have stopped here!)*
+* `factorial(-1)` calls `-1 * factorial(-2)`... and so on.
+
+---
+
+### The Fix
+
+To fix this, add a condition to return `1` when `n` is `0` or `1` (since $0! = 1$ and $1! = 1$).
+
+```python
+def factorial(n):
+    # Base case: stop recursion when n reaches 0 or 1
+    if n <= 1:
+        return 1
+
+    # Recursive step
+    return n * factorial(n - 1)
+```
+
+---
+
+### Bonus: Handling Invalid Inputs (Negative Numbers)
+
+Standard factorials are not defined for negative integers. A production-ready version of this function should also raise an error if a negative number is passed in:
+
+```python
+def factorial(n):
+    if n < 0:
+        raise ValueError(""Factorial is not defined for negative numbers."")
+    if n <= 1:
+        return 1
+
+    return n * factorial(n - 1)
+```","Correct bug explanation and fix","correct (manual review)","success"
+"hard_6","hard","gemini/gemini-3.6-flash","gemini/gemini-3.6-flash","False","5.2696","30","890","0.00336","i = 0
+while i < 5:
+    print(i)","### The Bug
+
+The code contains an **infinite loop**. 
+
+Because `i` is initialized to `0` and is **never updated** inside the `while` loop, the condition `i < 5` will always evaluate to `True`. As a result, the code will continuously print `0` forever (or until the program is manually stopped/crashes).
+
+---
+
+### Suggested Fixes
+
+#### Option 1: Increment `i` inside the `while` loop (Direct Fix)
+To fix this, you need to increment the value of `i` during each iteration so that `i < 5` eventually becomes `False`.
+
+```python
+i = 0
+while i < 5:
+    print(i)
+    i += 1  # Increments i by 1 on each loop
+```
+
+#### Option 2: Use a `for` loop (Pythonic Best Practice)
+In Python, if you know how many times you want to loop, it is better and safer to use a `for` loop with `range()`. This automatically handles incrementing the variable and prevents infinite loops.
+
+```python
+for i in range(5):
+    print(i)
+```
+
+**Output for both fixes:**
+```text
+0
+1
+2
+3
+4
+```","Correct bug explanation and fix","correct (manual review)","success"
+"hard_7","hard","gemini/gemini-3.6-flash","gemini/gemini-3.6-flash","False","54.4706","35","1088","0.0041062500000000005","def append_item(item, items=[]):
+    items.append(item)
+    return items","### The Bug: Mutable Default Argument
+
+The bug in this code is the use of a **mutable default argument** (`items=[]`). 
+
+In Python, default arguments are evaluated **only once**, at the time the function is defined—not every time the function is called. 
+
+Because a list `[]` is a **mutable** (modifiable) object, the exact same list instance is reused for every subsequent call to `append_item` that doesn't explicitly provide its own `items` argument.
+
+#### Example of the Unexpected Behavior:
+
+```python
+print(append_item(1))  # Output: [1]  (Looks fine so far)
+print(append_item(2))  # Output: [1, 2] (BUG! Expected [2])
+print(append_item(3))  # Output: [1, 2, 3]
+```
+
+Instead of starting with a fresh, empty list on each call, it keeps modifying the original list created when the function was defined.
+
+---
+
+### The Fix
+
+The standard Python idiom to fix this is to use `None` as the default value and instantiate a new list inside the function if no argument is passed.
+
+#### Corrected Code:
+
+```python
+def append_item(item, items=None):
+    if items is None:
+        items = []
+    items.append(item)
+    return items
+```
+
+#### How it behaves now:
+
+```python
+print(append_item(1))  # Output: [1]
+print(append_item(2))  # Output: [2] (Works as expected!)
+
+# You can still pass your own list if needed:
+my_list = [""a"", ""b""]
+print(append_item(""c"", my_list))  # Output: ['a', 'b', 'c']
+```","Correct bug explanation and fix","correct (manual review)","success"
+"hard_8","hard","gemini/gemini-3.6-flash","gemini/gemini-3.6-flash","False","7.9661","41","1557","0.005869500000000001","numbers = [1, 2, 3, 4]
+for n in numbers:
+    numbers.remove(n)","### The Bug Explanation
+
+The bug occurs because **you are modifying (mutating) the list while iterating over it**. 
+
+In Python, the `for` loop keeps track of its position using an internal index counter (0, 1, 2, ...). When you remove an item from the list, all subsequent items shift one position to the left, which causes the loop to skip elements.
+
+Here is a step-by-step trace of what happens:
+
+1. **Start:** `numbers = [1, 2, 3, 4]`
+2. **Iteration 0 (index 0):** 
+   - Python looks at index 0, which is `1` (`n = 1`).
+   - `numbers.remove(1)` runs.
+   - List is now `[2, 3, 4]`.
+3. **Iteration 1 (index 1):** 
+   - Python looks at index 1 of the modified list. Index 1 is now `3` (`n = 3`). **Item `2` was skipped!**
+   - `numbers.remove(3)` runs.
+   - List is now `[2, 4]`.
+4. **Iteration 2 (index 2):** 
+   - Python looks for index 2, but the list only has 2 elements (indices 0 and 1).
+   - The loop ends.
+
+**Final Result:** `numbers` becomes `[2, 4]` instead of `[]`.
+
+---
+
+### Suggested Fixes
+
+Depending on what you are trying to achieve, here are the standard ways to fix this:
+
+#### Fix 1: Iterate over a copy of the list (Best if you must use `remove()`)
+By slicing `numbers[:]` or using `numbers.copy()`, you iterate over a snapshot of the original list while safely modifying the original.
+
+```python
+numbers = [1, 2, 3, 4]
+
+for n in numbers.copy():  # or numbers[:]
+    numbers.remove(n)
+
+print(numbers)  # Output: []
+```
+
+#### Fix 2: Use `clear()` (Best if you want to empty the list completely)
+If your goal is simply to remove all elements, Python has a built-in method for this:
+
+```python
+numbers = [1, 2, 3, 4]
+numbers.clear()
+
+print(numbers)  # Output: []
+```
+
+#### Fix 3: Use List Comprehension (Best for conditional removal)
+If you intended to remove items based on a condition (e.g., removing even numbers), create a new list containing only the items you want to keep:
+
+```python
+numbers = [1, 2, 3, 4]
+
+# Example: Keep only odd numbers
+numbers = [n for n in numbers if n % 2 != 0]
+
+print(numbers)  # Output: [1, 3]
+```","Correct bug explanation and fix","correct (manual review)","success"
+"hard_9","hard","gemini/gemini-3.6-flash","gemini/gemini-3.6-flash","False","7.1585","37","1170","0.00441525","def divide(a, b):
+    return a / b
+print(divide(10, 0))","### **The Bug**
+
+The bug in this code is a **`ZeroDivisionError`**. 
+
+In mathematics, dividing any number by zero is undefined. When you call `divide(10, 0)`, the parameter `b` becomes `0`. When Python attempts to execute `10 / 0`, it cannot perform the operation and crashes the program by raising a `ZeroDivisionError: division by zero`.
+
+---
+
+### **Suggested Fixes**
+
+Depending on how you want your program to handle this situation, here are two common ways to fix it:
+
+#### **Option 1: Check the input beforehand (Conditional Check)**
+You can use an `if` statement to check if `b` is `0` before attempting the division.
+
+```python
+def divide(a, b):
+    if b == 0:
+        return ""Error: Cannot divide by zero!""
+    return a / b
+
+
+# Testing the fix
+print(divide(10, 0))  # Output: Error: Cannot divide by zero!
+print(divide(10, 2))  # Output: 5.0
+```
+
+#### **Option 2: Handle the exception (Try / Except)**
+This is the standard ""Pythonic"" approach. You attempt the division inside a `try` block and catch the error if it occurs.
+
+```python
+def divide(a, b):
+    try:
+        return a / b
+    except ZeroDivisionError:
+        return ""Error: Cannot divide by zero!""
+
+
+# Testing the fix
+print(divide(10, 0))  # Output: Error: Cannot divide by zero!
+print(divide(10, 2))  # Output: 5.0
+```
+
+*Note: Depending on your use case, instead of returning an error string, you might want to return `None` or `float('inf')` (infinity).*","Correct bug explanation and fix","correct (manual review)","success"
+"hard_10","hard","gemini/gemini-3.6-flash","ollama/llama3.1:8b","True","60.9872","40","248","0.0","def get_name(user):
+    return user.upper()
+print(get_name(None))","### Bug:
+
+The bug in the code is that it does not handle the case when the input `user` is `None`. In Python, the `upper()` method is not defined for the `None` type, so calling `user.upper()` will raise a `AttributeError`.
+
+### Fix:
+
+We can add a simple check to ensure that `user` is not `None` before calling the `upper()` method. If `user` is `None`, we can return a default value, such as an empty string or a message indicating that no user was provided.
+
+Here's the corrected code:
+
+```python
+def get_name(user):
+    """"""
+    Returns the input user as a string in uppercase.
+    
+    Args:
+        user (str or None): The input user.
+    
+    Returns:
+        str: The input user in uppercase, or an empty string if the input is None.
+    """"""
+    if user is None:
+        return """"
+    return user.upper()
+
+print(get_name(None))  # Output: """"
+print(get_name(""John""))  # Output: JOHN
+```
+
+Alternatively, we could raise a custom error or log a warning when the input is `None`, depending on the requirements of the application.","Correct bug explanation and fix","correct (manual review)","success"
